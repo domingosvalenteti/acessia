@@ -11,7 +11,9 @@ organizadas por empresa e pasta. Este repositório serve só para baixar o insta
 - Macros que esperam o prompt do equipamento.
 - Log de cada sessão, separado por empresa.
 - Painel inicial com indicadores das conexões.
-- Senhas no chaveiro do sistema ou no Bitwarden (com cópia cifrada local para funcionar sem internet).
+- Senhas no chaveiro do sistema, no cofre local do Acessia ou no Bitwarden (com cópia cifrada local para
+  funcionar sem internet).
+- Credencial na pasta: vários equipamentos com a mesma senha (por exemplo a do RADIUS) usam uma credencial só.
 - Importação do NetBox e do Ásbru.
 
 ## Requisitos
@@ -27,7 +29,7 @@ Versões mais antigas, como o Ubuntu 22.04, não servem: o Acessia precisa de Py
 2. No terminal, dentro da pasta onde o arquivo foi salvo, rode:
 
 ```sh
-sudo apt install ./acessia_1.1.0_all.deb
+sudo apt install ./acessia_1.2.0_all.deb
 ```
 
 O `apt` instala junto tudo de que o Acessia precisa. Depois, abra pelo menu (procure **Acessia**) ou
@@ -37,10 +39,10 @@ Para baixar e instalar direto pelo terminal:
 
 ```sh
 cd /tmp
-wget https://github.com/domingosvalenteti/acessia/releases/download/v1.1.0/acessia_1.1.0_all.deb
-wget https://github.com/domingosvalenteti/acessia/releases/download/v1.1.0/SHA256SUMS
-sha256sum -c SHA256SUMS          # deve responder "acessia_1.1.0_all.deb: SUCESSO" (ou "OK")
-sudo apt install ./acessia_1.1.0_all.deb
+wget https://github.com/domingosvalenteti/acessia/releases/download/v1.2.0/acessia_1.2.0_all.deb
+wget https://github.com/domingosvalenteti/acessia/releases/download/v1.2.0/SHA256SUMS
+sha256sum -c SHA256SUMS          # deve responder "acessia_1.2.0_all.deb: SUCESSO" (ou "OK")
+sudo apt install ./acessia_1.2.0_all.deb
 ```
 
 ## Atualizar
@@ -72,7 +74,7 @@ Tudo fica no seu computador. O Acessia não envia nada para fora.
 | O quê | Onde |
 |---|---|
 | Sessões, pastas, macros, workspaces | `~/.config/acessia/` |
-| Senhas | chaveiro do sistema ou Bitwarden; com o Bitwarden, a cópia cifrada local fica em `~/.config/acessia/cofre.enc` |
+| Senhas | chaveiro do sistema, cofre local cifrado (`~/.config/acessia/cofre.enc`) ou Bitwarden (com cópia cifrada no mesmo arquivo) |
 | Histórico do cadastro (botão ↶) | `~/.config/acessia/historico/` |
 | Logs das sessões | `~/Documentos/Logs NOC/<empresa>/<dia>/` |
 
@@ -83,14 +85,30 @@ As senhas nunca ficam no arquivo de sessões e nunca aparecem na linha de comand
 1. Crie uma pasta para cada empresa com o botão de **nova pasta** (canto superior esquerdo). Clique com o
    botão direito na pasta para marcá-la como empresa.
 2. Crie as sessões com o botão **+**: nome, protocolo, host, porta e usuário.
-   - Sem o Bitwarden, a senha de cada sessão fica guardada no chaveiro do sistema.
-   - Com o Bitwarden configurado (veja **Opcionais**), dá para definir a credencial **na pasta**. Isso
-     ajuda quando vários equipamentos usam a mesma senha, por exemplo a do RADIUS: as sessões dentro da
-     pasta herdam.
+   - A senha de uma sessão só fica guardada no chaveiro do sistema.
+   - Quando vários equipamentos usam a mesma senha, por exemplo a do RADIUS, defina a credencial **na
+     pasta**: as sessões dentro dela herdam. Ela fica no **cofre local** do Acessia (veja abaixo) ou no
+     Bitwarden, se você usa (veja **Opcionais**).
 3. Dê duplo clique na sessão para conectar.
 
 Se você já usa o **Ásbru**, rode `acessia import-asbru` para trazer as sessões. Se a empresa tem
 **NetBox**, clique com o botão direito na empresa e escolha **Importar do NetBox…**.
+
+### Cofre local
+
+Sem o Bitwarden, o Acessia guarda as credenciais compartilhadas num cofre cifrado neste computador, com
+uma senha só dele.
+
+1. Clique em **Cofre local**, no alto da janela, e em **Criar cofre…**. Escolha uma senha de pelo menos
+   8 caracteres.
+2. Clique com o botão direito na pasta, escolha **Credencial…** e depois **Nova credencial…** (nome,
+   usuário e senha). Também dá para fazer isso pelo cadastro da pasta, no botão **Nova…**.
+
+O cofre tranca sozinho depois de 4 horas sem uso ou quando a tela do computador bloqueia. A senha dele
+pode ser trocada pelo mesmo botão.
+
+**Guarde a senha do cofre.** Se ela for esquecida, as credenciais salvas no cofre não têm como ser
+recuperadas. As sessões continuam funcionando e passam a pedir a senha ao conectar.
 
 ### Atalhos
 
@@ -113,7 +131,9 @@ Nenhum destes itens é obrigatório. Sem eles, o resto funciona normalmente.
 - **RDP:** precisa do pacote `freerdp3-x11`. O `apt` já instala junto, porque vem como recomendado.
 - **Bitwarden:** o Acessia usa o `bw`, a linha de comando oficial do Bitwarden. Baixe em
   [bitwarden.com/help/cli](https://bitwarden.com/help/cli/), coloque em `~/.local/bin/bw` e rode
-  `bw login` uma vez. Sem o `bw`, as senhas ficam no chaveiro do sistema, uma por sessão.
+  `bw login` uma vez. Sem o `bw`, o Acessia usa o chaveiro do sistema e o cofre local. Se você já tem um
+  cofre local e instalar o `bw` depois, o Acessia pede a senha antiga do cofre uma vez e passa a usar a
+  senha mestra do Bitwarden, sem perder as credenciais salvas.
 - **WinBox (MikroTik):** coloque o WinBox para Linux em `~/.local/bin/winbox` ou em
   `~/.local/opt/winbox/WinBox`. Por segurança, o Acessia passa para ele só o IP e o usuário; a senha é
   digitada no próprio WinBox.
